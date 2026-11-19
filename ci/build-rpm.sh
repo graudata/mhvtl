@@ -2,7 +2,7 @@
 # Build the mhvtl RPM in a clean container (Rocky/EL via dnf, openSUSE via
 # zypper) and run rpmlint. Invoked by .github/workflows/packages.yml and
 # runnable by hand: docker run --rm -v "$PWD:/src" <image> bash /src/ci/build-rpm.sh
-set -euo pipefail
+set -exo pipefail
 cd "$(dirname "$0")/.."
 SPEC=mhvtl-utils.spec
 
@@ -27,13 +27,17 @@ echo "version=$VER"
 # Pin _topdir: openSUSE defaults it to /usr/src/packages, EL to ~/rpmbuild;
 # fix it so the tarball location and the rpmbuild lookup always agree.
 TOPDIR="$PWD/rpmbuild"
+if [ -n "${TOPDIR}" ] ; then
+    # cleanup from previous build
+    rm -rf "${TOPDIR}"
+fi
 mkdir -p "$TOPDIR"/{SOURCES,SPECS,BUILD,BUILDROOT,RPMS,SRPMS}
 # Name the tarball as Source: expects and give it the %setup -n top dir.
 tar czf "$TOPDIR/SOURCES/mhvtl-$VER.tgz" \
 	--transform "s,^\.,mhvtl-$VER," \
 	--exclude=.git --exclude=./ci --exclude=./rpmbuild --exclude=./dist .
 # Additional sources referenced by the spec (Source2: the KMP preamble).
-cp mhvtl.preamble "$TOPDIR/SOURCES/"
+cp mhvtl.preamble "$TOPDIR/SOURCES/"q
 echo "::endgroup::"
 
 echo "::group::install build requires (from spec)"
@@ -68,7 +72,12 @@ rpmspec --define "_topdir $TOPDIR" -P "$SPEC" |
 echo "::endgroup::"
 
 echo "::group::rpmbuild"
-rpmbuild --define "_topdir $TOPDIR" -bb "$SPEC"
+# If BSTAMP env var is set, add --define for it
+if [ -n "$BSTAMP" ] ; then
+    rpmbuild --define "bstamp .$BSTAMP" --define "_topdir $TOPDIR" -bb "$SPEC"
+else
+    rpmbuild --define "_topdir $TOPDIR" -bb "$SPEC"
+fi
 echo "::endgroup::"
 
 echo "::group::built RPMs"; find "$TOPDIR/RPMS" -name '*.rpm' -printf '%f\n'; echo "::endgroup::"
