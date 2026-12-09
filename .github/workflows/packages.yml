@@ -34,7 +34,7 @@ jobs:
     # changelogs must agree with it (scripts/sync-version.sh updates them).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Check the version is consistent
         run: scripts/sync-version.sh --check
 
@@ -53,7 +53,7 @@ jobs:
             assetname: resolute
     name: deb (${{ matrix.job.assetname }})
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build .deb in ${{ matrix.job.image }}
         env:
           STAMP: ${{ needs.stamp.outputs.stamp }}
@@ -64,7 +64,7 @@ jobs:
             bash /src/ci/build-deb.sh
       - name: Upload packages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deb-${{ matrix.job.assetname }}
           path: dist/deb/*.deb
@@ -87,7 +87,7 @@ jobs:
             assetname: tumbleweed
     name: rpm (${{ matrix.job.assetname }})
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build .rpm in ${{ matrix.job.assetname }}
         env:
           STAMP: ${{ needs.stamp.outputs.stamp }}
@@ -98,7 +98,7 @@ jobs:
             bash /src/ci/build-rpm.sh
       - name: Upload packages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rpm-${{ matrix.job.assetname }}
           path: dist/rpm/*.rpm
