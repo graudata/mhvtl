@@ -39,7 +39,7 @@ Name: mhvtl-utils
 # into the changelogs), and CI fails when they disagree. Release counts
 # packaging revisions of that version.
 Version: 1.8.0
-Release: 1%{?dist}
+Release: 1%{?bstamp}%{?dist}
 %if 0%{?suse_version}
 # openSUSE ships its own mhvtl packages versioned 1.72_release+... (upstream
 # 1.7-2), which RPM orders above 1.8. Without an epoch the solver would prefer

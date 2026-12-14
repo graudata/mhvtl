@@ -8,6 +8,7 @@ on:
     branches: [ master ]
   schedule:
     - cron: '43 6 * * 5'
+  workflow_dispatch:
 
 jobs:
   analyze:
@@ -20,7 +21,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@v4
