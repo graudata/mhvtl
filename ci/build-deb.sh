@@ -2,7 +2,7 @@
 # Build the mhvtl .deb packages in a clean Debian/Ubuntu container and run
 # lintian. Invoked by .github/workflows/packages.yml and runnable by hand:
 #   docker run --rm -v "$PWD:/src:ro" <image> bash /src/ci/build-deb.sh
-set -euo pipefail
+set -exo pipefail
 export DEBIAN_FRONTEND=noninteractive
 . /etc/os-release; echo "::group::$PRETTY_NAME - install tooling"
 apt-get update
@@ -15,6 +15,11 @@ echo "::endgroup::"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD=/tmp/mhvtl-build
 rm -rf "$BUILD"; mkdir -p "$BUILD"; cp -a "$SRC"/. "$BUILD"/; cd "$BUILD"
+
+# Generate changelog, if both BSTAMP and DIST env vars are set.
+if [ -n "$BSTAMP" -a -n "$DIST" ] ; then
+    sed -e "s/_BSTAMP_/+$BSTAMP/g" -e "s/_DIST_/$DIST/g" < debian/changelog.in > debian/changelog
+fi
 
 echo "::group::install build-deps (debian/control)"
 mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
